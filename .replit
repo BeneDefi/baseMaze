@@ -36,3 +36,7 @@ externalPort = 80
 [[ports]]
 localPort = 40769
 externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["node", "api/index.js"]
