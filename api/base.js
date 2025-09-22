@@ -8,13 +8,13 @@ const { createClient } = require('@supabase/supabase-js');
 const router = express.Router();
 
 // Initialize Supabase
-const supabaseUrl = 'https://vyfqtqvhonepjjwfqgfb.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5ZnF0cXZob25lcGpqd2ZxZ2ZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzkyODM1MTksImV4cCI6MjA1NDg1OTUxOX0.CLOUrX54KDcBjCFGBfZbRpTDrv0ImMrFMca-22AwwZc';
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_ANON_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Base network configuration
 const BASE_RPC_URL = 'https://mainnet.base.org';
-const PCTN_TOKEN_ADDRESS = '0x742d35Cc6634C0532925a3b8D39C9fC7F3f8A81F'; // Example PCTN token address
+const PCTN_TOKEN_ADDRESS = process.env.PCTN_TOKEN_ADDRESS || '0x742d35Cc6634C0532925a3b8D39C9fC7F3f8A81F'; // PCTN token address from env
 const GAME_TREASURY_ADDRESS = '0x0CcF0C399024292225FC198dc22bEC145Ae7E5DA'; // Game treasury wallet
 
 // ERC20 ABI for PCTN token

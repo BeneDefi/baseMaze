@@ -5,8 +5,10 @@ const bodyParser = require('body-parser');
 const serverless = require('serverless-http');
 const { createClient } = require('@supabase/supabase-js');
 const axios = require('axios');
+const qs = require("querystring");
 const crypto = require('crypto');
 require('dotenv').config();
+const FormData = require('form-data');
 
 // Import Farcaster Frame and Base routes
 const frameRoutes = require('./frame');
@@ -14,9 +16,23 @@ const baseRoutes = require('./base');
 const miniAppRoutes = require('./mini-app');
 const baseAuthRoutes = require('./base-auth');
 
-const supabaseUrl = 'https://vyfqtqvhonepjjwfqgfb.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5ZnF0cXZob25lcGpqd2ZxZ2ZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzkyODM1MTksImV4cCI6MjA1NDg1OTUxOX0.CLOUrX54KDcBjCFGBfZbRpTDrv0ImMrFMca-22AwwZc';
+// Environment validation - fail fast if critical env vars are missing
+const requiredEnvVars = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'];
+const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+
+if (missingVars.length > 0) {
+    console.error('Missing required environment variables:', missingVars.join(', '));
+    console.error('Please check your .env file and ensure all required variables are set.');
+    process.exit(1);
+}
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_ANON_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+// Telegram Bot Configuration - Use environment variables for security
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
 const app = express();
 
@@ -48,6 +64,7 @@ app.use(cors({
         
         // Allow specific domains and any Replit domain
         const allowedOrigins = [
+            'https://pacton-11.vercel.app',
             'https://bazemaze-11.vercel.app', 
             'https://warpcast.com', 
             'https://base.org'
@@ -67,9 +84,354 @@ app.use(cors({
     credentials: true
 }));
 
+// Handle Preflight Requests (OPTIONS)
+app.options('*', (req, res) => {
+    res.header("Access-Control-Allow-Origin", req.headers.origin || "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, X-Frame-Signature, Authorization");
+    res.sendStatus(200);
+});
+
 // Mount Farcaster Frame, Base, and Mini App routes
 app.use('/api', frameRoutes);
+app.use('/api', baseRoutes);
+app.use('/api', miniAppRoutes);
+app.use('/api', baseAuthRoutes);
 
+// Top users leaderboard endpoint
+app.get('/api/getTop20', async (req, res) => {
+    try {
+        const { data: topUsers, error } = await supabase
+            .from('users')
+            .select('id, userName, balance, profilePhoto')
+            .order('balance', { ascending: false })
+            .limit(20);
+
+        if (error) {
+            console.error('Error fetching top users:', error);
+            return res.status(500).json({ success: false, message: 'Failed to fetch top users' });
+        }
+
+        // Filter out users with null or non-positive balances
+        const filteredTopUsers = topUsers.filter(user => user.balance !== null && user.balance > 0);
+
+        console.log("Top 20 users fetched:", filteredTopUsers);
+
+        res.status(200).json({
+            success: true,
+            topUsers: filteredTopUsers
+        });
+    } catch (err) {
+        console.error('Unexpected error:', err);
+        res.status(500).json({ success: false, message: 'Internal Server Error' });
+    }
+});
+
+// Session management endpoints
+app.post('/api/start-session', async (req, res) => {
+    const userData = req.body;
+    console.log(userData)
+    const sessionToken = `session_${userData.id}_${Date.now()}`;
+
+    try {
+        const { error } = await supabase.from('sessions').insert({
+            sessionToken: sessionToken,
+            userId: userData.id,
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            userName: userData.userName
+        });
+
+        if (error) {
+            console.error('Error inserting session into Supabase:', error);
+            return res.status(500).json({ success: false, message: 'Failed to start session' });
+        }
+
+        console.log("Session started for user:", userData);
+        console.log("Session token:", sessionToken);
+
+        res.status(200).json({ success: true, sessionToken });
+    } catch (err) {
+        console.error('Unexpected error:', err);
+        res.status(500).json({ success: false, message: 'Internal Server Error' });
+    }
+});
+
+app.post('/api/start-newsession', async (req, res) => {
+    console.log('Request Body:', req.body);
+    const userData = req.body;
+    console.log(userData);
+    const user = userData.user;
+    const sessionToken = `session_${user.id}_${Date.now()}`;
+    
+    try {
+        const { data: existingUser, error: fetchError } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+
+        if (!existingUser) {
+            const { error: insertError } = await supabase.from('users').insert({
+                id: user.id,
+                firstName: user.first_name,
+                lastName: user.last_name,
+                userName: user.username,
+                profilePhoto: user.photo_url,
+                referralLink: `https://t.me/PactonGame_bot?startapp=${user.id}`,
+                authProvider: 'telegram'
+            });
+
+            if (insertError) {
+                console.error('Error inserting new user into Supabase:', insertError);
+                return res.status(500).json({ success: false, message: 'Failed to insert new user' });
+            }
+
+            console.log("New user added to supabase table", userData);
+            const { data: dataToSend, error: sendError } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+                
+            if (sendError || !dataToSend) {
+                console.error('Error fetching user details:', sendError);
+            } else {
+                console.log('dataToSend:', dataToSend);
+                res.status(200).json(dataToSend);
+                
+                const { error } = await supabase.from('sessions').insert({
+                    sessionToken: sessionToken,
+                    userId: user.id,
+                    firstName: user.first_name,
+                    lastName: user.last_name,
+                    userName: user.username,
+                    profilePhoto: user.photo_url
+                });
+
+                if (error) {
+                    console.error('Error inserting session into Supabase:', error);
+                }
+
+                console.log("Session started for new user:", userData);
+                console.log("Session token:", sessionToken);
+            }
+        } else {
+            const { data: userData, error: userDetailsError } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            if (userDetailsError || !userData) {
+                console.error('Error fetching user details:', userDetailsError);
+                return res.status(404).json({
+                    success: false,
+                    message: 'User details not found!',
+                });
+            }
+
+            const now = Date.now();
+            console.log("Current timestamp:", now);
+
+            // Check and update boosters expiration
+            if (userData.speedBoosters) {
+                const speedDate = new Date(userData.speedBoosters[0]?.validTo).getTime();
+                console.log("speedDate", speedDate)
+                if (now > speedDate) {
+                    userData.speedBoosters = []
+                    const { data: updateData, error: updateError } = await supabase
+                        .from('users')
+                        .update({ speedBoosters: null })
+                        .eq('id', user.id)
+                    if (updateError) {
+                        console.log("updateError:", updateError);
+                    } else {
+                        console.log("speedbooster removed successfully:", updateData);
+                    }
+                }
+            }
+            
+            if (userData.ghostBoosters) {
+                const ghostDate = new Date(userData.ghostBoosters[0]?.validTo).getTime();
+                console.log("ghostDate", ghostDate)
+                if (now > ghostDate) {
+                    userData.ghostBoosters = []
+                    const { data: updateData, error: updateError } = await supabase
+                        .from('users')
+                        .update({ ghostBoosters: null })
+                        .eq('id', user.id)
+                    if (updateError) {
+                        console.log("updateError:", updateError);
+                    } else {
+                        console.log("ghostbooster removed successfully:", updateData);
+                    }
+                }
+            }
+            
+            if (userData.coinBoosters) {
+                const pointsDate = new Date(userData.coinBoosters[0]?.validTo).getTime();
+                console.log("pointsDate", pointsDate)
+                if (now > pointsDate) {
+                    userData.coinBoosters = []
+                    const { data: updateData, error: updateError } = await supabase
+                        .from('users')
+                        .update({ coinBoosters: null })
+                        .eq('id', user.id)
+                    if (updateError) {
+                        console.log("updateError:", updateError);
+                    } else {
+                        console.log("coinbooster removed successfully:", updateData);
+                    }
+                }
+            }
+            
+            console.log("userData before sending", userData);
+            const responsePayload = {
+                success: true,
+                userData: {
+                    id: user.id,
+                    firstName: user.first_name,
+                    lastName: user.last_name,
+                    userName: user.username,
+                    profilePhoto: userData.profilePhoto,
+                    referralLink: `https://t.me/PactonGame_bot?startapp=${user.id}`,
+                    balance: userData.balance,
+                    skins: userData.skins,
+                    speedBoosters: userData.speedBoosters,
+                    ghostBoosters: userData.ghostBoosters,
+                    coinBoosters: userData.coinBoosters,
+                    preferredWallet: userData.preferredWallet,
+                    walletAddress: userData.walletAddress,
+                    skinSelected: userData.skinSelected,
+                    referrerId: userData.referrerId,
+                    sessionToken: sessionToken,
+                    pelletsEaten: userData.pelletsEaten,
+                    powerPelletsEaten: userData.powerPelletsEaten,
+                    ghostsEaten: userData.ghostsEaten,
+                    tormentorKillings: userData.tormentorKillings
+                },
+            };
+            
+            const { error } = await supabase.from('sessions').insert({
+                sessionToken: sessionToken,
+                userId: userData.id,
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                userName: userData.userName,
+                profilePhoto: user.photo_url
+            });
+
+            if (error) {
+                console.error('Error inserting session into Supabase:', error);
+                return res.status(500).json({ success: false, message: 'Failed to start session' });
+            }
+            
+            res.status(200).json(responsePayload);
+        }
+
+    } catch (err) {
+        console.error('Unexpected error:', err);
+        res.status(500).json({ success: false, message: 'Internal Server Error' });
+    }
+});
+
+// Telegram membership check
+app.get('/api/check-membership', async (req, res) => {
+    const userId = req.query.user_id;
+
+    if (!userId) {
+        return res.status(400).json({ error: 'Missing user_id' });
+    }
+
+    try {
+        const response = await axios.get(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember`, {
+            params: {
+                chat_id: TELEGRAM_CHAT_ID,
+                user_id: userId
+            }
+        });
+
+        const status = response.data.result?.status;
+        const isMember = ['member', 'administrator', 'creator'].includes(status);
+
+        res.json({ isMember });
+    } catch (error) {
+        console.error(error.response?.data || error.message);
+        res.status(500).json({ error: 'Telegram API error' });
+    }
+});
+
+// Level progress endpoint
+app.get('/api/get-level-progress', async (req, res) => {
+    const { telegramUserId } = req.query;
+
+    try {
+        const { data, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', telegramUserId)
+            .single();
+
+        if (error) {
+            console.error("Error querying Supabase:", error);
+            return res.status(500).json({ success: false, message: "Error querying the database" });
+        }
+
+        if (!data) {
+            console.log("No user found with the given Telegram User ID.");
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
+
+        console.log("data received from supabase:", data);
+
+        return res.status(200).json({
+            success: true,
+            levelProgress: data.levelProgress,
+            referrals: data.referrals
+        });
+
+    } catch (err) {
+        console.error("Server error:", err);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+});
+
+// Reward progress endpoint  
+app.get('/api/get-reward-progress', async (req, res) => {
+    const { telegramUserId } = req.query;
+
+    try {
+        const { data, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', telegramUserId)
+            .single();
+
+        if (error) {
+            console.error("Error querying Supabase:", error);
+            return res.status(500).json({ success: false, message: "Error querying the database" });
+        }
+
+        if (!data) {
+            console.log("No user found with the given Telegram User ID.");
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
+
+        console.log("reward progress data received from supabase:", data);
+
+        return res.status(200).json({
+            success: true,
+            rewardProgress: data.rewardProgress,
+            totalRewards: data.totalRewards,
+            claimedRewards: data.claimedRewards
+        });
+
+    } catch (err) {
+        console.error("Server error:", err);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+});
 
 // User management endpoints for Farcaster users
 app.post('/api/users', async (req, res) => {
@@ -430,7 +792,7 @@ app.use((err, req, res, next) => {
 // Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Bazemaze Game API running on port ${PORT}`);
+    console.log(`Pacton Game API running on port ${PORT}`);
     console.log('Base mini app and Farcaster frame integration active');
 });
 

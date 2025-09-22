@@ -64,4 +64,4 @@ Thumbs.db
 .vercel
 
 # Replit
-.replit.nix
+.replit.nix.env
