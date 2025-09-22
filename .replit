@@ -36,3 +36,7 @@ externalPort = 80
 [[ports]]
 localPort = 38881
 externalPort = 3000
+
+[deployment]
+deploymentTarget = "vm"
+run = ["bash", "-c", "cd api && node index.js"]
