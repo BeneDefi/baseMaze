@@ -29,14 +29,14 @@ router.post('/base-auth/generate-message', async (req, res) => {
         const nonce = crypto.randomBytes(16).toString('hex');
         const timestamp = Date.now();
         
-        const message = `Pacton Game Authentication
+        const message = `Bazemaze Game Authentication
         
 Please sign this message to verify your wallet ownership.
 
 Wallet: ${address}
 Nonce: ${nonce}
 Timestamp: ${timestamp}
-Action: Connect wallet to Pacton Game
+Action: Connect wallet to Bazemaze Game
 Network: Base Mainnet
 
 This request will not trigger any blockchain transaction or cost any gas fees.`;

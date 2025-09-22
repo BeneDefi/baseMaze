@@ -45,7 +45,7 @@ router.post('/mini-app/auth/farcaster', async (req, res) => {
                     userName: username || farcasterUser.username,
                     firstName: displayName || farcasterUser.display_name,
                     profilePhoto: pfpUrl || farcasterUser.pfp_url,
-                    referralLink: `https://warpcast.com/~/compose?text=Play Pacton Game and earn PCTN tokens! &embeds[]=https://your-repl-url.replit.dev/api/frame`,
+                    referralLink: `https://warpcast.com/~/compose?text=Play Bazemaze Game and earn PCTN tokens! &embeds[]=https://your-repl-url.replit.dev/api/frame`,
                     authProvider: 'farcaster',
                     farcasterVerifications: verifications
                 })
@@ -192,7 +192,7 @@ router.post('/mini-app/share-achievement', async (req, res) => {
     }
     
     try {
-        const shareText = `🎮 Just achieved ${achievement} in Pacton Game! Score: ${score} PCTN\n\nPlay now: https://your-repl-url.replit.dev/api/frame`;
+        const shareText = `🎮 Just achieved ${achievement} in Bazemaze Game! Score: ${score} PCTN\n\nPlay now: https://your-repl-url.replit.dev/api/frame`;
         
         res.json({
             success: true,

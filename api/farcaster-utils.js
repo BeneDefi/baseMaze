@@ -57,7 +57,7 @@ class FarcasterUtils {
     // Generate frame metadata
     generateFrameMetadata(options) {
         const {
-            title = 'Pacton Game',
+            title = 'Bazemaze Game',
             image,
             buttons = [],
             postUrl,
@@ -103,11 +103,11 @@ class FarcasterUtils {
 <!DOCTYPE html>
 <html>
 <head>
-    <title>${options.title || 'Pacton Game'}</title>
+    <title>${options.title || 'Bazemaze Game'}</title>
     ${metadata}
 </head>
 <body>
-    ${options.body || '<h1>Pacton Game Frame</h1>'}
+    ${options.body || '<h1>Bazemaze Game Frame</h1>'}
 </body>
 </html>`;
     }
