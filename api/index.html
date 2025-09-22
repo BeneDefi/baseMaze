@@ -16,7 +16,7 @@
     <canvas id="unity-canvas" style="display: none; width: 100vw; height: 100vh;"></canvas>
 
    
-    <script src="Build/PACTON_GAME.loader.js"></script>
+    <script src="Build/BAZEMAZE_GAME.loader.js"></script>
 
     <div class="progress-container">
       <div class="progress-wrapper">
@@ -80,12 +80,12 @@
           }
     
           createUnityInstance(unityCanvas, {
-            dataUrl: "Build/PACTON_GAME.data.br",
-            frameworkUrl: "Build/PACTON_GAME.framework.js.br",
-            codeUrl: "Build/PACTON_GAME.wasm.br",
+            dataUrl: "Build/BAZEMAZE_GAME.data.br",
+            frameworkUrl: "Build/BAZEMAZE_GAME.framework.js.br",
+            codeUrl: "Build/BAZEMAZE_GAME.wasm.br",
             streamingAssetsUrl: "StreamingAssets",
-            companyName: "PACTON",
-            productName: "PACTON GAME",
+            companyName: "BAZEMAZE",
+            productName: "BAZEMAZE GAME",
             productVersion: "1.0",
           }, (progress) => {
             if (typeof progress === "number") {
