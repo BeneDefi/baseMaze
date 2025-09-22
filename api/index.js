@@ -64,7 +64,7 @@ app.use(cors({
         
         // Allow specific domains and any Replit domain
         const allowedOrigins = [
-            'https://pacton-11.vercel.app',
+            'https://basemaze-11.vercel.app',
             'https://bazemaze-11.vercel.app', 
             'https://warpcast.com', 
             'https://base.org'
@@ -178,7 +178,7 @@ app.post('/api/start-newsession', async (req, res) => {
                 lastName: user.last_name,
                 userName: user.username,
                 profilePhoto: user.photo_url,
-                referralLink: `https://t.me/PactonGame_bot?startapp=${user.id}`,
+                referralLink: `https://t.me/BaseMazeGame_bot?startapp=${user.id}`,
                 authProvider: 'telegram'
             });
 
@@ -295,7 +295,7 @@ app.post('/api/start-newsession', async (req, res) => {
                     lastName: user.last_name,
                     userName: user.username,
                     profilePhoto: userData.profilePhoto,
-                    referralLink: `https://t.me/PactonGame_bot?startapp=${user.id}`,
+                    referralLink: `https://t.me/BaseMazeGame_bot?startapp=${user.id}`,
                     balance: userData.balance,
                     skins: userData.skins,
                     speedBoosters: userData.speedBoosters,
@@ -792,7 +792,7 @@ app.use((err, req, res, next) => {
 // Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Pacton Game API running on port ${PORT}`);
+    console.log(`BaseMaze Game API running on port ${PORT}`);
     console.log('Base mini app and Farcaster frame integration active');
 });
 

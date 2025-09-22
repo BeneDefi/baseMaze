@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>PACTON GAME</title>
+    <title>BASEMAZE GAME</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -18,7 +18,7 @@
    
     <div id="unity-missing-notice" style="display: none;">
       <div style="text-align: center; padding: 40px; background: linear-gradient(135deg, #1a1a2e, #16213e); color: #ffffff; border-radius: 10px; margin: 20px;">
-        <h1 style="color: #FFD700;">🎮 Pacton Game</h1>
+        <h1 style="color: #FFD700;">🎮 BaseMaze Game</h1>
         <p style="font-size: 18px; margin-bottom: 30px;">Unity WebGL game with Farcaster Frame integration and Base blockchain rewards</p>
         
         <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; margin: 20px 0;">
@@ -26,10 +26,10 @@
           <p>The Unity WebGL build files are not present in the repository.</p>
           <p>Expected files in <code>/api/Build/</code> directory:</p>
           <ul style="list-style: none; padding: 0; margin: 10px 0;">
-            <li>📄 PACTON_GAME.loader.js</li>
-            <li>📦 PACTON_GAME.data.br</li>
-            <li>🔧 PACTON_GAME.framework.js.br</li>
-            <li>⚙️ PACTON_GAME.wasm.br</li>
+            <li>📄 BASEMAZE_GAME.loader.js</li>
+            <li>📦 BASEMAZE_GAME.data.br</li>
+            <li>🔧 BASEMAZE_GAME.framework.js.br</li>
+            <li>⚙️ BASEMAZE_GAME.wasm.br</li>
           </ul>
         </div>
 
@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <script src="Build/PACTON_GAME.loader.js"></script>
+    <script src="Build/BASEMAZE_GAME.loader.js"></script>
 
     <div class="progress-container">
       <div class="progress-wrapper">
@@ -130,12 +130,12 @@
           }
     
           createUnityInstance(unityCanvas, {
-            dataUrl: "Build/PACTON_GAME.data.br",
-            frameworkUrl: "Build/PACTON_GAME.framework.js.br",
-            codeUrl: "Build/PACTON_GAME.wasm.br",
+            dataUrl: "Build/BASEMAZE_GAME.data.br",
+            frameworkUrl: "Build/BASEMAZE_GAME.framework.js.br",
+            codeUrl: "Build/BASEMAZE_GAME.wasm.br",
             streamingAssetsUrl: "StreamingAssets",
-            companyName: "PACTON",
-            productName: "PACTON GAME",
+            companyName: "BASEMAZE",
+            productName: "BASEMAZE GAME",
             productVersion: "1.0",
           }, (progress) => {
             if (typeof progress === "number") {

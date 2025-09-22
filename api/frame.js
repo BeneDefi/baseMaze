@@ -18,8 +18,8 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 // Main frame route - Game landing page
 router.get('/frame', (req, res) => {
     const frameHtml = farcasterUtils.createFrameResponse({
-        title: 'Pacton Game - Play & Earn PCTN on Base',
-        image: 'https://pacton-11.vercel.app/frame-game-landing.jpg',
+        title: 'BaseMaze Game - Play & Earn PCTN on Base',
+        image: 'https://basemaze-11.vercel.app/frame-game-landing.jpg',
         buttons: [
             'Play Game 🎮',
             'Leaderboard 🏆', 
@@ -29,7 +29,7 @@ router.get('/frame', (req, res) => {
         postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
         body: `
             <div style="text-align: center; padding: 20px;">
-                <h1>🎮 Pacton Game</h1>
+                <h1>🎮 BaseMaze Game</h1>
 <p>Play the classic maze game and earn PCTN tokens on Base blockchain!</p>
                 <p>🏆 Compete with players worldwide</p>
                 <p>💰 Earn real PCTN tokens for achievements</p>
@@ -91,10 +91,10 @@ router.post('/frame/action', async (req, res) => {
                 }
                 
                 responseHtml = farcasterUtils.createFrameResponse({
-                    title: 'Starting Pacton Game...',
-                    image: 'https://pacton-11.vercel.app/frame-game-start.jpg',
+                    title: 'Starting BaseMaze Game...',
+                    image: 'https://basemaze-11.vercel.app/frame-game-start.jpg',
                     buttons: [
-                        { text: 'Play Now 🎮', action: 'link', target: `https://pacton-11.vercel.app/?fid=${fid}` },
+                        { text: 'Play Now 🎮', action: 'link', target: `https://basemaze-11.vercel.app/?fid=${fid}` },
                         'Back to Menu 🔙'
                     ],
                     postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame`,
@@ -122,8 +122,8 @@ router.post('/frame/action', async (req, res) => {
                         .join('\\n');
                     
                     responseHtml = farcasterUtils.createFrameResponse({
-                        title: 'Pacton Game Leaderboard',
-                        image: 'https://pacton-11.vercel.app/frame-leaderboard.jpg',
+                        title: 'BaseMaze Game Leaderboard',
+                        image: 'https://basemaze-11.vercel.app/frame-leaderboard.jpg',
                         buttons: [
                             'Play Game 🎮',
                             'My Stats 📊',
@@ -146,7 +146,7 @@ router.post('/frame/action', async (req, res) => {
                     console.error('Leaderboard error:', error);
                     responseHtml = farcasterUtils.createFrameResponse({
                         title: 'Error Loading Leaderboard',
-                        image: 'https://pacton-11.vercel.app/frame-error.jpg',
+                        image: 'https://basemaze-11.vercel.app/frame-error.jpg',
                         buttons: ['Back to Menu 🔙'],
                         postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame`
                     });
@@ -156,9 +156,9 @@ router.post('/frame/action', async (req, res) => {
             case 3: // Connect Wallet
                 responseHtml = farcasterUtils.createFrameResponse({
                     title: 'Connect Base Wallet',
-                    image: 'https://pacton-11.vercel.app/frame-wallet-connect.jpg',
+                    image: 'https://basemaze-11.vercel.app/frame-wallet-connect.jpg',
                     buttons: [
-                        { text: 'Connect Wallet 🔗', action: 'link', target: `https://pacton-11.vercel.app/wallet-connect?fid=${fid}` },
+                        { text: 'Connect Wallet 🔗', action: 'link', target: `https://basemaze-11.vercel.app/wallet-connect?fid=${fid}` },
                         'Check Balance 💰',
                         'Back to Menu 🔙'
                     ],
@@ -193,7 +193,7 @@ router.post('/frame/action', async (req, res) => {
                     body: `
                         <div style="text-align: center; padding: 20px;">
                             <h2>🪙 PCTN Token</h2>
-                            <p><strong>Pacton Token (PCTN)</strong> is the native game token built on Base blockchain.</p>
+                            <p><strong>BaseMaze Token (PCTN)</strong> is the native game token built on Base blockchain.</p>
                             <div style="text-align: left; max-width: 400px; margin: 0 auto;">
                                 <h3>Key Features:</h3>
                                 <ul>
@@ -243,7 +243,7 @@ router.post('/frame/action', async (req, res) => {
                     } catch (error) {
                         responseHtml = farcasterUtils.createFrameResponse({
                             title: 'Invalid Address',
-                            image: 'https://pacton-11.vercel.app/frame-error.jpg',
+                            image: 'https://basemaze-11.vercel.app/frame-error.jpg',
                             buttons: ['Try Again 🔄', 'Back to Menu 🔙'],
                             postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
                             body: `
@@ -257,8 +257,8 @@ router.post('/frame/action', async (req, res) => {
                 } else {
                     // Default back to main menu
                     responseHtml = farcasterUtils.createFrameResponse({
-                        title: 'Pacton Game - Play & Earn PCTN on Base',
-                        image: 'https://pacton-11.vercel.app/frame-game-landing.jpg',
+                        title: 'BaseMaze Game - Play & Earn PCTN on Base',
+                        image: 'https://basemaze-11.vercel.app/frame-game-landing.jpg',
                         buttons: [
                             'Play Game 🎮',
                             'Leaderboard 🏆', 
