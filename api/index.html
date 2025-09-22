@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>BAZEMAZE GAME</title>
+    <title>BASEMAZE GAME</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -16,7 +16,54 @@
     <canvas id="unity-canvas" style="display: none; width: 100vw; height: 100vh;"></canvas>
 
    
-    <script src="Build/BAZEMAZE_GAME.loader.js"></script>
+    <div id="unity-missing-notice" style="display: none;">
+      <div style="text-align: center; padding: 40px; background: linear-gradient(135deg, #1a1a2e, #16213e); color: #ffffff; border-radius: 10px; margin: 20px;">
+        <h1 style="color: #FFD700;">🎮 BaseMaze Game</h1>
+        <p style="font-size: 18px; margin-bottom: 30px;">Unity WebGL game with Farcaster Frame integration and Base blockchain rewards</p>
+        
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <h2 style="color: #ff6b6b; margin-bottom: 15px;">⚠️ Unity Build Files Missing</h2>
+          <p>The Unity WebGL build files are not present in the repository.</p>
+          <p>Expected files in <code>/api/Build/</code> directory:</p>
+          <ul style="list-style: none; padding: 0; margin: 10px 0;">
+            <li>📄 BASEMAZE_GAME.loader.js</li>
+            <li>📦 BASEMAZE_GAME.data.br</li>
+            <li>🔧 BASEMAZE_GAME.framework.js.br</li>
+            <li>⚙️ BASEMAZE_GAME.wasm.br</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; margin: 30px 0;">
+          <div style="background: rgba(0,255,0,0.1); padding: 15px; border-radius: 8px; margin: 5px; flex: 1; min-width: 200px;">
+            <h3 style="color: #4ade80;">✅ Backend API</h3>
+            <p>Express server running</p>
+            <a href="/api/health" style="color: #4ade80;">Health Check</a>
+          </div>
+          <div style="background: rgba(0,255,0,0.1); padding: 15px; border-radius: 8px; margin: 5px; flex: 1; min-width: 200px;">
+            <h3 style="color: #4ade80;">✅ Farcaster Frames</h3>
+            <p>Frame endpoints ready</p>
+            <a href="/api/frame" style="color: #4ade80;">View Frame</a>
+          </div>
+          <div style="background: rgba(0,255,0,0.1); padding: 15px; border-radius: 8px; margin: 5px; flex: 1; min-width: 200px;">
+            <h3 style="color: #4ade80;">✅ Base Integration</h3>
+            <p>Blockchain features ready</p>
+            <a href="/api/base/status" style="color: #4ade80;">Base Status</a>
+          </div>
+        </div>
+
+        <div style="background: rgba(255,215,0,0.1); padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <h3 style="color: #FFD700;">📋 To Complete Setup:</h3>
+          <ol style="text-align: left; max-width: 500px; margin: 0 auto;">
+            <li>Build your Unity project for WebGL</li>
+            <li>Upload the Build folder contents to <code>/api/Build/</code></li>
+            <li>Ensure proper compression (.br files)</li>
+            <li>The game will load automatically once files are available</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <script src="Build/BASEMAZE_GAME.loader.js"></script>
 
     <div class="progress-container">
       <div class="progress-wrapper">
@@ -76,16 +123,19 @@
     
           if (typeof createUnityInstance !== "function") {
             console.error("createUnityInstance is not defined! The loader might be missing or not loaded yet.");
+            // Show the missing Unity notice instead of Unity game
+            progressContainer.style.display = "none";
+            document.getElementById("unity-missing-notice").style.display = "block";
             return;
           }
     
           createUnityInstance(unityCanvas, {
-            dataUrl: "Build/BAZEMAZE_GAME.data.br",
-            frameworkUrl: "Build/BAZEMAZE_GAME.framework.js.br",
-            codeUrl: "Build/BAZEMAZE_GAME.wasm.br",
+            dataUrl: "Build/BASEMAZE_GAME.data.br",
+            frameworkUrl: "Build/BASEMAZE_GAME.framework.js.br",
+            codeUrl: "Build/BASEMAZE_GAME.wasm.br",
             streamingAssetsUrl: "StreamingAssets",
-            companyName: "BAZEMAZE",
-            productName: "BAZEMAZE GAME",
+            companyName: "BASEMAZE",
+            productName: "BASEMAZE GAME",
             productVersion: "1.0",
           }, (progress) => {
             if (typeof progress === "number") {
