@@ -23,8 +23,45 @@ const app = express();
 // Middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Serve static files with cache control for development
+app.use(express.static(path.join(__dirname), {
+    setHeaders: (res, path) => {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+}));
+
+// Serve public directory
+app.use('/public', express.static(path.join(__dirname, '../public'), {
+    setHeaders: (res, path) => {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+}));
 app.use(cors({
-    origin: ['https://pacton-11.vercel.app', 'https://warpcast.com', 'https://base.org'],
+    origin: function (origin, callback) {
+        // Allow requests with no origin (mobile apps, Replit, etc.)
+        if (!origin) return callback(null, true);
+        
+        // Allow specific domains and any Replit domain
+        const allowedOrigins = [
+            'https://pacton-11.vercel.app', 
+            'https://warpcast.com', 
+            'https://base.org'
+        ];
+        
+        if (allowedOrigins.includes(origin) || 
+            origin.includes('.replit.dev') || 
+            origin.includes('.repl.co') ||
+            origin.includes('localhost')) {
+            return callback(null, true);
+        }
+        
+        callback(null, true); // Allow all for development
+    },
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'X-Frame-Signature', 'Authorization'],
     credentials: true
@@ -378,7 +415,7 @@ app.get('/api/manifest.json', (req, res) => {
 
 // Main game page
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'pactonindex.html'));
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Error handling middleware
