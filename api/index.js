@@ -16,19 +16,19 @@ const baseRoutes = require('./base');
 const miniAppRoutes = require('./mini-app');
 const baseAuthRoutes = require('./base-auth');
 
-// Environment validation - fail fast if critical env vars are missing
+// Environment validation - warn about missing vars but continue for development
 const requiredEnvVars = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'];
 const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
 
+let supabase = null;
 if (missingVars.length > 0) {
-    console.error('Missing required environment variables:', missingVars.join(', '));
-    console.error('Please check your .env file and ensure all required variables are set.');
-    process.exit(1);
+    console.warn('Missing environment variables:', missingVars.join(', '));
+    console.warn('Some features will be disabled. Please set these in your .env file or secrets.');
+} else {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY;
+    supabase = createClient(supabaseUrl, supabaseKey);
 }
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Telegram Bot Configuration - Use environment variables for security
 const BOT_TOKEN = process.env.BOT_TOKEN;
@@ -100,6 +100,10 @@ app.use('/api', baseAuthRoutes);
 
 // Top users leaderboard endpoint
 app.get('/api/getTop20', async (req, res) => {
+    if (!supabase) {
+        return res.status(503).json({ success: false, message: 'Database not configured. Please set environment variables.' });
+    }
+    
     try {
         const { data: topUsers, error } = await supabase
             .from('users')
@@ -129,6 +133,10 @@ app.get('/api/getTop20', async (req, res) => {
 
 // Session management endpoints
 app.post('/api/start-session', async (req, res) => {
+    if (!supabase) {
+        return res.status(503).json({ success: false, message: 'Database not configured. Please set environment variables.' });
+    }
+    
     const userData = req.body;
     console.log(userData)
     const sessionToken = `session_${userData.id}_${Date.now()}`;
