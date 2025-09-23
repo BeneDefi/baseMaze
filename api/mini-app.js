@@ -6,13 +6,24 @@ const { createClient } = require('@supabase/supabase-js');
 const router = express.Router();
 const farcasterUtils = new FarcasterUtils();
 
-// Initialize Supabase (reuse from main file)
-const supabaseUrl = 'https://vyfqtqvhonepjjwfqgfb.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5ZnF0cXZob25lcGpqd2ZxZ2ZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzkyODM1MTksImV4cCI6MjA1NDg1OTUxOX0.CLOUrX54KDcBjCFGBfZbRpTDrv0ImMrFMca-22AwwZc';
-const supabase = createClient(supabaseUrl, supabaseKey);
+// Initialize Supabase using environment variables
+require('dotenv').config();
+
+let supabase = null;
+if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY;
+    supabase = createClient(supabaseUrl, supabaseKey);
+} else {
+    console.warn('Supabase environment variables not configured. Database features will be disabled.');
+}
 
 // Mini app authentication for Farcaster users
 router.post('/mini-app/auth/farcaster', async (req, res) => {
+    if (!supabase) {
+        return res.status(503).json({ error: 'Database not configured. Please set environment variables.' });
+    }
+    
     const { fid, username, displayName, pfpUrl, verifications } = req.body;
     
     if (!fid) {

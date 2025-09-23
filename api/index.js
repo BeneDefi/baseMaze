@@ -30,9 +30,6 @@ if (missingVars.length > 0) {
     supabase = createClient(supabaseUrl, supabaseKey);
 }
 
-// Telegram Bot Configuration - Use environment variables for security
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
 const app = express();
 
@@ -165,220 +162,21 @@ app.post('/api/start-session', async (req, res) => {
     }
 });
 
-app.post('/api/start-newsession', async (req, res) => {
-    console.log('Request Body:', req.body);
-    const userData = req.body;
-    console.log(userData);
-    const user = userData.user;
-    const sessionToken = `session_${user.id}_${Date.now()}`;
-    
-    try {
-        const { data: existingUser, error: fetchError } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', user.id)
-            .single();
 
-        if (!existingUser) {
-            const { error: insertError } = await supabase.from('users').insert({
-                id: user.id,
-                firstName: user.first_name,
-                lastName: user.last_name,
-                userName: user.username,
-                profilePhoto: user.photo_url,
-                referralLink: `https://t.me/BaseMazeGame_bot?startapp=${user.id}`,
-                authProvider: 'telegram'
-            });
-
-            if (insertError) {
-                console.error('Error inserting new user into Supabase:', insertError);
-                return res.status(500).json({ success: false, message: 'Failed to insert new user' });
-            }
-
-            console.log("New user added to supabase table", userData);
-            const { data: dataToSend, error: sendError } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', user.id)
-                .single();
-                
-            if (sendError || !dataToSend) {
-                console.error('Error fetching user details:', sendError);
-            } else {
-                console.log('dataToSend:', dataToSend);
-                res.status(200).json(dataToSend);
-                
-                const { error } = await supabase.from('sessions').insert({
-                    sessionToken: sessionToken,
-                    userId: user.id,
-                    firstName: user.first_name,
-                    lastName: user.last_name,
-                    userName: user.username,
-                    profilePhoto: user.photo_url
-                });
-
-                if (error) {
-                    console.error('Error inserting session into Supabase:', error);
-                }
-
-                console.log("Session started for new user:", userData);
-                console.log("Session token:", sessionToken);
-            }
-        } else {
-            const { data: userData, error: userDetailsError } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', user.id)
-                .single();
-
-            if (userDetailsError || !userData) {
-                console.error('Error fetching user details:', userDetailsError);
-                return res.status(404).json({
-                    success: false,
-                    message: 'User details not found!',
-                });
-            }
-
-            const now = Date.now();
-            console.log("Current timestamp:", now);
-
-            // Check and update boosters expiration
-            if (userData.speedBoosters) {
-                const speedDate = new Date(userData.speedBoosters[0]?.validTo).getTime();
-                console.log("speedDate", speedDate)
-                if (now > speedDate) {
-                    userData.speedBoosters = []
-                    const { data: updateData, error: updateError } = await supabase
-                        .from('users')
-                        .update({ speedBoosters: null })
-                        .eq('id', user.id)
-                    if (updateError) {
-                        console.log("updateError:", updateError);
-                    } else {
-                        console.log("speedbooster removed successfully:", updateData);
-                    }
-                }
-            }
-            
-            if (userData.ghostBoosters) {
-                const ghostDate = new Date(userData.ghostBoosters[0]?.validTo).getTime();
-                console.log("ghostDate", ghostDate)
-                if (now > ghostDate) {
-                    userData.ghostBoosters = []
-                    const { data: updateData, error: updateError } = await supabase
-                        .from('users')
-                        .update({ ghostBoosters: null })
-                        .eq('id', user.id)
-                    if (updateError) {
-                        console.log("updateError:", updateError);
-                    } else {
-                        console.log("ghostbooster removed successfully:", updateData);
-                    }
-                }
-            }
-            
-            if (userData.coinBoosters) {
-                const pointsDate = new Date(userData.coinBoosters[0]?.validTo).getTime();
-                console.log("pointsDate", pointsDate)
-                if (now > pointsDate) {
-                    userData.coinBoosters = []
-                    const { data: updateData, error: updateError } = await supabase
-                        .from('users')
-                        .update({ coinBoosters: null })
-                        .eq('id', user.id)
-                    if (updateError) {
-                        console.log("updateError:", updateError);
-                    } else {
-                        console.log("coinbooster removed successfully:", updateData);
-                    }
-                }
-            }
-            
-            console.log("userData before sending", userData);
-            const responsePayload = {
-                success: true,
-                userData: {
-                    id: user.id,
-                    firstName: user.first_name,
-                    lastName: user.last_name,
-                    userName: user.username,
-                    profilePhoto: userData.profilePhoto,
-                    referralLink: `https://t.me/BaseMazeGame_bot?startapp=${user.id}`,
-                    balance: userData.balance,
-                    skins: userData.skins,
-                    speedBoosters: userData.speedBoosters,
-                    ghostBoosters: userData.ghostBoosters,
-                    coinBoosters: userData.coinBoosters,
-                    preferredWallet: userData.preferredWallet,
-                    walletAddress: userData.walletAddress,
-                    skinSelected: userData.skinSelected,
-                    referrerId: userData.referrerId,
-                    sessionToken: sessionToken,
-                    pelletsEaten: userData.pelletsEaten,
-                    powerPelletsEaten: userData.powerPelletsEaten,
-                    ghostsEaten: userData.ghostsEaten,
-                    tormentorKillings: userData.tormentorKillings
-                },
-            };
-            
-            const { error } = await supabase.from('sessions').insert({
-                sessionToken: sessionToken,
-                userId: userData.id,
-                firstName: userData.firstName,
-                lastName: userData.lastName,
-                userName: userData.userName,
-                profilePhoto: user.photo_url
-            });
-
-            if (error) {
-                console.error('Error inserting session into Supabase:', error);
-                return res.status(500).json({ success: false, message: 'Failed to start session' });
-            }
-            
-            res.status(200).json(responsePayload);
-        }
-
-    } catch (err) {
-        console.error('Unexpected error:', err);
-        res.status(500).json({ success: false, message: 'Internal Server Error' });
-    }
-});
-
-// Telegram membership check
-app.get('/api/check-membership', async (req, res) => {
-    const userId = req.query.user_id;
-
-    if (!userId) {
-        return res.status(400).json({ error: 'Missing user_id' });
-    }
-
-    try {
-        const response = await axios.get(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember`, {
-            params: {
-                chat_id: TELEGRAM_CHAT_ID,
-                user_id: userId
-            }
-        });
-
-        const status = response.data.result?.status;
-        const isMember = ['member', 'administrator', 'creator'].includes(status);
-
-        res.json({ isMember });
-    } catch (error) {
-        console.error(error.response?.data || error.message);
-        res.status(500).json({ error: 'Telegram API error' });
-    }
-});
 
 // Level progress endpoint
 app.get('/api/get-level-progress', async (req, res) => {
-    const { telegramUserId } = req.query;
+    if (!supabase) {
+        return res.status(503).json({ success: false, message: 'Database not configured. Please set environment variables.' });
+    }
+    
+    const { userId } = req.query;
 
     try {
         const { data, error } = await supabase
             .from('users')
             .select('*')
-            .eq('id', telegramUserId)
+            .eq('id', userId)
             .single();
 
         if (error) {
@@ -387,7 +185,7 @@ app.get('/api/get-level-progress', async (req, res) => {
         }
 
         if (!data) {
-            console.log("No user found with the given Telegram User ID.");
+            console.log("No user found with the given User ID.");
             return res.status(404).json({ success: false, message: "User not found" });
         }
 
@@ -407,13 +205,17 @@ app.get('/api/get-level-progress', async (req, res) => {
 
 // Reward progress endpoint  
 app.get('/api/get-reward-progress', async (req, res) => {
-    const { telegramUserId } = req.query;
+    if (!supabase) {
+        return res.status(503).json({ success: false, message: 'Database not configured. Please set environment variables.' });
+    }
+    
+    const { userId } = req.query;
 
     try {
         const { data, error } = await supabase
             .from('users')
             .select('*')
-            .eq('id', telegramUserId)
+            .eq('id', userId)
             .single();
 
         if (error) {
@@ -422,7 +224,7 @@ app.get('/api/get-reward-progress', async (req, res) => {
         }
 
         if (!data) {
-            console.log("No user found with the given Telegram User ID.");
+            console.log("No user found with the given User ID.");
             return res.status(404).json({ success: false, message: "User not found" });
         }
 

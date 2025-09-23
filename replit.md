@@ -1,6 +1,6 @@
 # Overview
 
-Bazemaze is a Unity WebGL-based maze game with blockchain integration on the Base network and social features through Farcaster and Telegram. Players earn PCTN tokens for gameplay achievements and can participate in leaderboards. The application serves as both a traditional web game and a Farcaster Frame, enabling social sharing and viral distribution through the Farcaster protocol.
+Bazemaze is a Unity WebGL-based maze game with blockchain integration on the Base network and social features through Farcaster. Players earn PCTN tokens for gameplay achievements and can participate in leaderboards. The application serves as both a traditional web game and a Farcaster Frame, enabling social sharing and viral distribution through the Farcaster protocol.
 
 ## Current Setup Status (Sept 23, 2025)
 
@@ -39,9 +39,9 @@ Preferred communication style: Simple, everyday language.
 - **Static File Serving**: Express serves Unity build files and public assets with cache control headers
 
 ## Authentication Systems
-- **Multi-Platform Authentication**: Supports Farcaster users (via FID), Telegram users (via bot token verification), and Base wallet connections
-- **Nonce-Based Wallet Authentication**: Secure wallet verification using cryptographic signatures and temporary nonces
-- **Social Login Integration**: Seamless authentication through existing social platforms
+- **Farcaster Authentication**: Supports Farcaster users via FID (Farcaster ID) verification through the Farcaster Hub API
+- **Base Wallet Authentication**: Secure wallet verification using cryptographic signatures and temporary nonces
+- **Social Login Integration**: Seamless authentication through the Farcaster social platform
 
 ## Game Economy & Blockchain Integration
 - **Base Network Integration**: Built on Base L2 for lower transaction costs and faster confirmations
@@ -65,7 +65,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Social Platform Integrations
 - **Farcaster Hub API**: For user verification, cast retrieval, and frame signature validation via Neynar API
-- **Telegram Bot API**: User authentication and notification system for Telegram mini-app functionality
+- **Farcaster Frames**: Native integration for social sharing and viral distribution within the Farcaster ecosystem
 
 ## Development & Deployment
 - **Vercel**: Serverless hosting platform with automatic deployments and edge network distribution
