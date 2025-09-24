@@ -953,7 +953,7 @@ app.get('/api/manifest.json', (req, res) => {
 
 // Main game page
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
+    res.sendFile(path.join(__dirname, 'baseMaze.html'));
 });
 
 // Error handling middleware
