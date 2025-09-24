@@ -2,25 +2,27 @@
 
 Bazemaze is a Unity WebGL-based maze game with blockchain integration on the Base network and social features through Farcaster. Players earn PCTN tokens for gameplay achievements and can participate in leaderboards. The application serves as both a traditional web game and a Farcaster Frame, enabling social sharing and viral distribution through the Farcaster protocol.
 
-## Current Setup Status (Sept 23, 2025)
+## Current Setup Status (Sept 24, 2025)
 
 ✅ **Successfully Imported to Replit Environment**
-- Express.js server configured and running on port 5000
+- Express.js server configured and running on port 5000 (0.0.0.0 host)
 - All npm dependencies installed and working
-- CORS properly configured for Replit proxy/iframe setup
+- CORS properly configured for Replit proxy/iframe setup with allowedOrigins including Replit domains
 - Workflow configured for continuous server operation
 - Deployment settings configured for autoscale production deployment
+- Replit domain URLs updated in Farcaster frame integration
 
 ⚠️ **Missing Components**
 - Unity WebGL build files (Build/ directory not present in repository)
-- Environment variables for full functionality (Supabase, Telegram, etc.)
+- Environment variables for full functionality (Supabase database access)
 
 🔧 **Working Features**
-- Backend API endpoints (/api/health, /api/base/status, etc.)
-- Farcaster Frame integration (/api/frame)
-- Base blockchain connectivity and status checking
+- Backend API endpoints (/api/health, /api/base/status, etc.) - ✅ Tested and working
+- Farcaster Frame integration (/api/frame) with correct Replit URLs - ✅ Tested and working  
+- Base blockchain connectivity and status checking - ✅ Connected to Base Mainnet
 - Static file serving with proper cache control for development
 - Error handling for missing environment variables (graceful degradation)
+- Server properly bound to 0.0.0.0:5000 for Replit environment
 
 # User Preferences
 
