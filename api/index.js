@@ -285,7 +285,7 @@ app.post('/api/users', async (req, res) => {
                 firstName,
                 profilePhoto,
                 authProvider,
-                referralLink: `https://warpcast.com/~/compose?text=Play Bazemaze Game and earn PCTN tokens! &embeds[]=${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame`,
+                referralLink: `https://warpcast.com/~/compose?text=Play Bazemaze Game and earn PCTN tokens! &embeds[]=${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame`,
                 lastActive: new Date().toISOString()
             })
             .select()

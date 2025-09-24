@@ -26,7 +26,7 @@ router.get('/frame', (req, res) => {
             'Connect Wallet 💰',
             'About PCTN 🪙'
         ],
-        postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+        postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
         body: `
             <div style="text-align: center; padding: 20px;">
                 <h1>🎮 BaseMaze Game</h1>
@@ -129,7 +129,7 @@ router.post('/frame/action', async (req, res) => {
                             'My Stats 📊',
                             'Back to Menu 🔙'
                         ],
-                        postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+                        postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
                         body: `
                             <div style="text-align: center; padding: 20px;">
                                 <h2>🏆 Top Players</h2>
@@ -162,7 +162,7 @@ router.post('/frame/action', async (req, res) => {
                         'Check Balance 💰',
                         'Back to Menu 🔙'
                     ],
-                    postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+                    postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
                     inputText: 'Enter your Base wallet address (0x...)',
                     body: `
                         <div style="text-align: center; padding: 20px;">
@@ -189,7 +189,7 @@ router.post('/frame/action', async (req, res) => {
                         'Token Contract 📄',
                         'Back to Menu 🔙'
                     ],
-                    postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+                    postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
                     body: `
                         <div style="text-align: center; padding: 20px;">
                             <h2>🪙 PCTN Token</h2>
@@ -229,7 +229,7 @@ router.post('/frame/action', async (req, res) => {
                                 'Check Another 🔍',
                                 'Back to Menu 🔙'
                             ],
-                            postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+                            postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
                             body: `
                                 <div style="text-align: center; padding: 20px;">
                                     <h2>💰 Wallet Balance</h2>
@@ -245,7 +245,7 @@ router.post('/frame/action', async (req, res) => {
                             title: 'Invalid Address',
                             image: 'https://basemaze-11.vercel.app/frame-error.jpg',
                             buttons: ['Try Again 🔄', 'Back to Menu 🔙'],
-                            postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+                            postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
                             body: `
                                 <div style="text-align: center; padding: 20px;">
                                     <h2>❌ Invalid Address</h2>
@@ -317,7 +317,7 @@ router.get('/frame/stats/:fid', async (req, res) => {
                 'Leaderboard 🏆',
                 'Back to Menu 🔙'
             ],
-            postUrl: `${process.env.REPL_URL || 'https://your-repl-url.replit.dev'}/api/frame/action`,
+            postUrl: `${process.env.REPL_URL || 'https://c87a7a23-0fd0-44b0-b879-b3fb04ae461f-00-1504uy68dh309.riker.replit.dev'}/api/frame/action`,
             body: `
                 <div style="text-align: center; padding: 20px;">
                     <h2>📊 Your Game Stats</h2>
